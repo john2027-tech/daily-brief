@@ -1,0 +1,50 @@
+name: Build daily digest
+
+on:
+  schedule:
+    # 05:30, 11:30 and 17:30 UTC: morning, midday and evening editions
+    - cron: '30 5,11,17 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: digest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: digest/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Build digest
+        run: npm run digest
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Publish to Supabase Storage
+        if: ${{ env.SUPABASE_URL != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          BUCKET: ${{ vars.DIGEST_BUCKET || 'digest' }}
+        run: |
+          curl --fail-with-body -sS -X POST \
+            "$SUPABASE_URL/storage/v1/object/$BUCKET/latest.json" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Cache-Control: max-age=300" \
+            -H "x-upsert: true" \
+            --data-binary @out/digest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digest
+          path: digest/out/digest.json
+          retention-days: 7

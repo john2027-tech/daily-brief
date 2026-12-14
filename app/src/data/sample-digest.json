@@ -1,0 +1,214 @@
+{
+  "generatedAt": "2026-12-14T19:47:53.702Z",
+  "edition": "morning",
+  "stories": [
+    {
+      "id": "demo1",
+      "headline": "Sample: Leaders meet for regional climate summit",
+      "summary": "This is placeholder text shown before the app is connected to the live digest. Real stories will be summarized from multiple outlets each morning.",
+      "whyItMatters": "Shows how a top story looks, with its summary and why it matters.",
+      "topic": "world",
+      "sourceCount": 9,
+      "publishedAt": "2026-12-14T18:17:53.702Z",
+      "sources": [
+        {
+          "name": "Example Times",
+          "title": "Sample: Leaders meet for regional climate summit",
+          "url": "https://example.com/demo1/0"
+        },
+        {
+          "name": "Sample Wire",
+          "title": "Sample: Leaders meet for regional climate summit",
+          "url": "https://example.com/demo1/1"
+        },
+        {
+          "name": "Demo Daily",
+          "title": "Sample: Leaders meet for regional climate summit",
+          "url": "https://example.com/demo1/2"
+        }
+      ]
+    },
+    {
+      "id": "demo2",
+      "headline": "Sample: Central bank holds interest rates steady",
+      "summary": "Placeholder summary. In the live app, this card holds a 2 to 3 sentence summary written from several sources.",
+      "whyItMatters": "Interest rate decisions affect loans, savings and prices.",
+      "topic": "business",
+      "sourceCount": 7,
+      "publishedAt": "2026-12-14T17:17:53.702Z",
+      "sources": [
+        {
+          "name": "Example Times",
+          "title": "Sample: Central bank holds interest rates steady",
+          "url": "https://example.com/demo2/0"
+        },
+        {
+          "name": "Sample Wire",
+          "title": "Sample: Central bank holds interest rates steady",
+          "url": "https://example.com/demo2/1"
+        },
+        {
+          "name": "Demo Daily",
+          "title": "Sample: Central bank holds interest rates steady",
+          "url": "https://example.com/demo2/2"
+        }
+      ]
+    },
+    {
+      "id": "demo3",
+      "headline": "Sample: New smartphone chips promise longer battery life",
+      "summary": "Placeholder summary for a technology story. Tap a card to see the full summary and links to the original reporting.",
+      "whyItMatters": "Battery life is the top complaint of phone owners.",
+      "topic": "tech",
+      "sourceCount": 6,
+      "publishedAt": "2026-12-14T16:17:53.702Z",
+      "sources": [
+        {
+          "name": "Example Times",
+          "title": "Sample: New smartphone chips promise longer battery life",
+          "url": "https://example.com/demo3/0"
+        },
+        {
+          "name": "Sample Wire",
+          "title": "Sample: New smartphone chips promise longer battery life",
+          "url": "https://example.com/demo3/1"
+        },
+        {
+          "name": "Demo Daily",
+          "title": "Sample: New smartphone chips promise longer battery life",
+          "url": "https://example.com/demo3/2"
+        }
+      ]
+    },
+    {
+      "id": "demo4",
+      "headline": "Sample: Telescope captures detailed image of distant galaxy",
+      "summary": "Placeholder summary for a science story.",
+      "whyItMatters": "Sharper images help scientists understand how galaxies form.",
+      "topic": "science",
+      "sourceCount": 5,
+      "publishedAt": "2026-12-14T15:17:53.702Z",
+      "sources": [
+        {
+          "name": "Example Times",
+          "title": "Sample: Telescope captures detailed image of distant galaxy",
+          "url": "https://example.com/demo4/0"
+        },
+        {
+          "name": "Sample Wire",
+          "title": "Sample: Telescope captures detailed image of distant galaxy",
+          "url": "https://example.com/demo4/1"
+        },
+        {
+          "name": "Demo Daily",
+          "title": "Sample: Telescope captures detailed image of distant galaxy",
+          "url": "https://example.com/demo4/2"
+        }
+      ]
+    },
+    {
+      "id": "demo5",
+      "headline": "Sample: Study links daily walks to better sleep",
+      "summary": "Placeholder summary for a health story.",
+      "whyItMatters": "Small habits can have measurable health effects.",
+      "topic": "health",
+      "sourceCount": 4,
+      "publishedAt": "2026-12-14T14:17:53.702Z",
+      "sources": [
+        {
+          "name": "Example Times",
+          "title": "Sample: Study links daily walks to better sleep",
+          "url": "https://example.com/demo5/0"
+        },
+        {
+          "name": "Sample Wire",
+          "title": "Sample: Study links daily walks to better sleep",
+          "url": "https://example.com/demo5/1"
+        },
+        {
+          "name": "Demo Daily",
+          "title": "Sample: Study links daily walks to better sleep",
+          "url": "https://example.com/demo5/2"
+        }
+      ]
+    },
+    {
+      "id": "demo6",
+      "headline": "Sample: Underdog team advances to the final",
+      "summary": "Placeholder summary for a sports story.",
+      "whyItMatters": "Upsets draw new fans and big audiences.",
+      "topic": "sports",
+      "sourceCount": 6,
+      "publishedAt": "2026-12-14T17:17:53.702Z",
+      "sources": [
+        {
+          "name": "Example Times",
+          "title": "Sample: Underdog team advances to the final",
+          "url": "https://example.com/demo6/0"
+        },
+        {
+          "name": "Sample Wire",
+          "title": "Sample: Underdog team advances to the final",
+          "url": "https://example.com/demo6/1"
+        },
+        {
+          "name": "Demo Daily",
+          "title": "Sample: Underdog team advances to the final",
+          "url": "https://example.com/demo6/2"
+        }
+      ]
+    },
+    {
+      "id": "demo7",
+      "headline": "Sample: Indie film tops the weekend box office",
+      "summary": "Placeholder summary for an entertainment story.",
+      "whyItMatters": "Signals a shift in what audiences pay to see.",
+      "topic": "entertainment",
+      "sourceCount": 4,
+      "publishedAt": "2026-12-14T12:17:53.702Z",
+      "sources": [
+        {
+          "name": "Example Times",
+          "title": "Sample: Indie film tops the weekend box office",
+          "url": "https://example.com/demo7/0"
+        },
+        {
+          "name": "Sample Wire",
+          "title": "Sample: Indie film tops the weekend box office",
+          "url": "https://example.com/demo7/1"
+        },
+        {
+          "name": "Demo Daily",
+          "title": "Sample: Indie film tops the weekend box office",
+          "url": "https://example.com/demo7/2"
+        }
+      ]
+    },
+    {
+      "id": "demo8",
+      "headline": "Sample: Lawmakers debate new data privacy bill",
+      "summary": "Placeholder summary for a politics story.",
+      "whyItMatters": "Could change how apps collect personal data.",
+      "topic": "politics",
+      "sourceCount": 5,
+      "publishedAt": "2026-12-14T13:17:53.702Z",
+      "sources": [
+        {
+          "name": "Example Times",
+          "title": "Sample: Lawmakers debate new data privacy bill",
+          "url": "https://example.com/demo8/0"
+        },
+        {
+          "name": "Sample Wire",
+          "title": "Sample: Lawmakers debate new data privacy bill",
+          "url": "https://example.com/demo8/1"
+        },
+        {
+          "name": "Demo Daily",
+          "title": "Sample: Lawmakers debate new data privacy bill",
+          "url": "https://example.com/demo8/2"
+        }
+      ]
+    }
+  ]
+}
