@@ -53,6 +53,7 @@ async function main() {
   await mkdir(path.dirname(OUT), { recursive: true });
   await writeFile(OUT, JSON.stringify(digest, null, 2));
   console.log(`wrote ${stories.length} stories to ${OUT}`);
+  for (const s of stories.slice(0, 5)) console.log(`- [${s.topic}] ${s.headline} (${s.sourceCount} sources)\n    ${s.summary}`);
 }
 
 // Exit explicitly: open keep-alive sockets from the feed fetches can keep Node running.

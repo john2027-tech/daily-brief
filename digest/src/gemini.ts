@@ -58,12 +58,26 @@ async function summarizeBatch(apiKey: string, batch: Cluster[]): Promise<Story[]
   });
 }
 
+/** Retry busy/rate-limited responses (HTTP 429 or 503) a couple of times with a growing wait. */
+async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      const retryable = /HTTP (429|503)/.test(String(err));
+      if (!retryable || i >= attempts) throw err;
+      console.warn(`busy, retrying in ${15 * i}s`);
+      await new Promise((r) => setTimeout(r, 15000 * i));
+    }
+  }
+}
+
 export async function summarizeWithGemini(clusters: Cluster[], apiKey: string): Promise<Story[]> {
   const out: Story[] = [];
   for (let i = 0; i < clusters.length; i += BATCH) {
     const batch = clusters.slice(i, i + BATCH);
     try {
-      out.push(...(await summarizeBatch(apiKey, batch)));
+      out.push(...(await withRetry(() => summarizeBatch(apiKey, batch))));
     } catch (err) {
       // keep the digest going: fall back to the outlets' own descriptions for this batch
       console.warn(`batch ${i / BATCH + 1} fell back to extractive: ${String(err).slice(0, 300)}`);
