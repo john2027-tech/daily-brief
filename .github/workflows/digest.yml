@@ -12,7 +12,6 @@ on:
 
 permissions:
   contents: read
-  models: read   # free GitHub Models inference with the built-in token
 
 jobs:
   digest:
@@ -36,9 +35,11 @@ jobs:
       - name: Build digest
         run: npm run digest
         env:
-          # "github" = free GitHub Models; switch to "anthropic" once the Claude API key has credits
-          SUMMARY_PROVIDER: ${{ vars.SUMMARY_PROVIDER || 'github' }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Picks Gemini (free) if GEMINI_API_KEY is set, else Claude, else no-AI summaries.
+          # Override with a repository variable SUMMARY_PROVIDER = gemini | anthropic | none.
+          SUMMARY_PROVIDER: ${{ vars.SUMMARY_PROVIDER }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       - name: Publish to Supabase Storage
         if: ${{ env.SUPABASE_URL != '' }}

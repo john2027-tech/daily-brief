@@ -5,7 +5,7 @@ import { clusterArticles, selectStories } from './cluster.js';
 import { FEEDS } from './feeds.js';
 import { fetchAll } from './fetch.js';
 import { extractiveStory } from './extractive.js';
-import { summarizeWithGitHubModels } from './github-models.js';
+import { summarizeWithGemini } from './gemini.js';
 import { summarizeAll } from './summarize.js';
 import type { Digest } from './types.js';
 
@@ -22,17 +22,17 @@ function edition(d: Date): Digest['edition'] {
 /**
  * SUMMARY_PROVIDER picks who writes the summaries:
  *  - "anthropic": Claude Haiku 5.5 (needs ANTHROPIC_API_KEY with credits)
- *  - "github":    GitHub Models free tier (needs GITHUB_TOKEN with models: read)
+ *  - "gemini":    Google Gemini free tier (needs GEMINI_API_KEY from Google AI Studio)
  *  - "none":      no AI, uses the outlets' own descriptions
- * Default: anthropic if a key is set, else github if a token is set, else none.
+ * Default: gemini if its key is set, else anthropic if its key is set, else none.
  */
 async function summarize(picked: Parameters<typeof summarizeAll>[0]) {
   const provider =
     process.env.SUMMARY_PROVIDER ||
-    (process.env.ANTHROPIC_API_KEY ? 'anthropic' : process.env.GITHUB_TOKEN ? 'github' : 'none');
+    (process.env.GEMINI_API_KEY ? 'gemini' : process.env.ANTHROPIC_API_KEY ? 'anthropic' : 'none');
   console.log(`summary provider: ${provider}`);
   if (provider === 'anthropic') return summarizeAll(picked);
-  if (provider === 'github') return summarizeWithGitHubModels(picked, process.env.GITHUB_TOKEN ?? '');
+  if (provider === 'gemini') return summarizeWithGemini(picked, process.env.GEMINI_API_KEY ?? '');
   return picked.map(extractiveStory);
 }
 

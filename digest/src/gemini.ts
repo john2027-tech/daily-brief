@@ -5,13 +5,12 @@ import { baseStory, extractiveStory } from './extractive.js';
 import { TOPICS, type Story } from './types.js';
 
 /**
- * GitHub Models: free AI inference for GitHub users, called with the workflow's
- * built-in GITHUB_TOKEN (needs `permissions: models: read`). No extra account.
- * Free tier limits are small (per-request token caps and a daily request cap),
- * so stories are sent in small batches: about 4 requests per run.
+ * Google Gemini API free tier: needs a free API key from Google AI Studio, no credit card.
+ * Stories are sent in batches of 6 (about 4 requests per run) to stay well inside
+ * the free per-minute and per-day request limits.
  */
-const ENDPOINT = 'https://models.github.ai/inference/chat/completions';
-const MODEL = process.env.GITHUB_MODEL ?? 'openai/gpt-4.1-mini';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite';
+const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 const BATCH = 6;
 
 const Item = z.object({
@@ -37,24 +36,20 @@ function material(c: Cluster, n: number): string {
   return `Story ${n} (suggested topic: ${c.topic})\n${lines.join('\n')}`;
 }
 
-async function summarizeBatch(token: string, batch: Cluster[]): Promise<Story[]> {
+async function summarizeBatch(apiKey: string, batch: Cluster[]): Promise<Story[]> {
   const res = await fetch(ENDPOINT, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    headers: { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: MODEL,
-      temperature: 0.2,
-      max_tokens: 2500,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: SYSTEM },
-        { role: 'user', content: batch.map((c, i) => material(c, i + 1)).join('\n\n') },
-      ],
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: [{ role: 'user', parts: [{ text: batch.map((c, i) => material(c, i + 1)).join('\n\n') }] }],
+      generationConfig: { temperature: 0.2, maxOutputTokens: 3000, responseMimeType: 'application/json' },
     }),
   });
-  if (!res.ok) throw new Error(`GitHub Models HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  const parsed = Reply.parse(JSON.parse(body.choices?.[0]?.message?.content ?? '{}'));
+  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const body = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+  const text = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
+  const parsed = Reply.parse(JSON.parse(text));
   const byN = new Map(parsed.stories.map((s) => [s.n, s]));
   return batch.map((c, i) => {
     const s = byN.get(i + 1);
@@ -63,17 +58,19 @@ async function summarizeBatch(token: string, batch: Cluster[]): Promise<Story[]>
   });
 }
 
-export async function summarizeWithGitHubModels(clusters: Cluster[], token: string): Promise<Story[]> {
+export async function summarizeWithGemini(clusters: Cluster[], apiKey: string): Promise<Story[]> {
   const out: Story[] = [];
   for (let i = 0; i < clusters.length; i += BATCH) {
     const batch = clusters.slice(i, i + BATCH);
     try {
-      out.push(...(await summarizeBatch(token, batch)));
+      out.push(...(await summarizeBatch(apiKey, batch)));
     } catch (err) {
       // keep the digest going: fall back to the outlets' own descriptions for this batch
       console.warn(`batch ${i / BATCH + 1} fell back to extractive: ${String(err).slice(0, 300)}`);
       out.push(...batch.map(extractiveStory));
     }
+    // stay under the free tier's per-minute limit
+    if (i + BATCH < clusters.length) await new Promise((r) => setTimeout(r, 5000));
   }
   return out;
 }
