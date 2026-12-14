@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  models: read   # free GitHub Models inference with the built-in token
 
 jobs:
   digest:
@@ -35,6 +36,9 @@ jobs:
       - name: Build digest
         run: npm run digest
         env:
+          # "github" = free GitHub Models; switch to "anthropic" once the Claude API key has credits
+          SUMMARY_PROVIDER: ${{ vars.SUMMARY_PROVIDER || 'github' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       - name: Publish to Supabase Storage
         if: ${{ env.SUPABASE_URL != '' }}

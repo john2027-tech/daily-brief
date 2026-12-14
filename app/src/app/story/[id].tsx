@@ -54,10 +54,12 @@ export default function StoryScreen() {
         <ThemedText style={styles.headline}>{story.headline}</ThemedText>
         <ThemedText style={styles.body}>{story.summary}</ThemedText>
 
-        <ThemedView type="backgroundElement" style={styles.why}>
-          <ThemedText type="smallBold">Why it matters</ThemedText>
-          <ThemedText>{story.whyItMatters}</ThemedText>
-        </ThemedView>
+        {!!story.whyItMatters && (
+          <ThemedView type="backgroundElement" style={styles.why}>
+            <ThemedText type="smallBold">Why it matters</ThemedText>
+            <ThemedText>{story.whyItMatters}</ThemedText>
+          </ThemedView>
+        )}
 
         <ThemedText type="smallBold" themeColor="textSecondary" style={styles.sourcesTitle}>
           READ THE ORIGINAL REPORTING
@@ -73,7 +75,7 @@ export default function StoryScreen() {
           </Pressable>
         ))}
         <ThemedText type="small" themeColor="textSecondary" style={styles.disclaimer}>
-          Summary written by AI from the sources above. It can contain mistakes.
+          Summary based on the sources above, usually written by AI. It can contain mistakes.
         </ThemedText>
       </ScrollView>
     </ThemedView>

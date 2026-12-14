@@ -47,5 +47,4 @@ export const FEEDS: Feed[] = [
 
   { url: 'https://www.aljazeera.com/xml/rss/all.xml', topic: 'world', outlet: 'Al Jazeera' },
   { url: 'https://techcrunch.com/feed/', topic: 'tech', outlet: 'TechCrunch' },
-  { url: 'https://www.espn.com/espn/rss/news', topic: 'sports', outlet: 'ESPN' },
 ];

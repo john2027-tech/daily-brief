@@ -3,6 +3,7 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 
 import type { Cluster } from './cluster.js';
+import { baseStory } from './extractive.js';
 import { TOPICS, type Story } from './types.js';
 
 // Claude Haiku 5.5: the small, low-cost model chosen in the plan.
@@ -20,14 +21,7 @@ You get several headlines and snippets from different outlets about one story.
 Write only what the sources support. Do not add facts, numbers or quotes that are not in them.
 If the sources disagree, say so briefly. Keep a neutral tone with no hype or opinion.`;
 
-const client = new Anthropic();
-
-function storyId(c: Cluster): string {
-  const base = c.articles.map((a) => a.url).sort()[0];
-  let h = 0;
-  for (const ch of base) h = (Math.imul(31, h) + ch.charCodeAt(0)) | 0;
-  return `s${(h >>> 0).toString(36)}`;
-}
+let client: Anthropic | null = null;
 
 export async function summarizeCluster(c: Cluster): Promise<Story | null> {
   const material = c.articles
@@ -35,6 +29,7 @@ export async function summarizeCluster(c: Cluster): Promise<Story | null> {
     .map((a, i) => `[${i + 1}] ${a.outlet}: ${a.title}${a.snippet ? `\n${a.snippet}` : ''}`)
     .join('\n\n');
 
+  client ??= new Anthropic();
   const response = await client.messages.parse({
     model: MODEL,
     max_tokens: 2000,
@@ -53,21 +48,7 @@ export async function summarizeCluster(c: Cluster): Promise<Story | null> {
     return null;
   }
   const s = response.parsed_output;
-  const sources = [...new Map(c.articles.map((a) => [a.outlet, a])).values()]
-    .slice(0, 6)
-    .map((a) => ({ name: a.outlet, title: a.title, url: a.url }));
-
-  return {
-    id: storyId(c),
-    headline: s.headline,
-    summary: s.summary,
-    whyItMatters: s.whyItMatters,
-    topic: s.topic,
-    sourceCount: c.outlets.size,
-    sources,
-    publishedAt: c.latest.toISOString(),
-    imageUrl: c.articles.find((a) => a.imageUrl)?.imageUrl,
-  };
+  return { ...baseStory(c), headline: s.headline, summary: s.summary, whyItMatters: s.whyItMatters, topic: s.topic };
 }
 
 /** Summarize with a small concurrency limit to stay well under rate limits. */
