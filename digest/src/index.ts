@@ -27,6 +27,7 @@ async function main() {
   console.log(`${clusters.length} story clusters, summarizing top ${picked.length}`);
 
   const stories = await summarizeAll(picked);
+  if (stories.length === 0) throw new Error('no stories were summarized; refusing to publish an empty digest');
   const now = new Date();
   const digest: Digest = { generatedAt: now.toISOString(), edition: edition(now), stories };
 
@@ -35,7 +36,10 @@ async function main() {
   console.log(`wrote ${stories.length} stories to ${OUT}`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+// Exit explicitly: open keep-alive sockets from the feed fetches can keep Node running.
+main()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
