@@ -48,7 +48,7 @@ ANTHROPIC_API_KEY=... npm run digest       # writes out/digest.json
 ```
 
 Settings (environment variables): `TOTAL_STORIES` (24), `PER_TOPIC_MIN` (2), `MAX_AGE_HOURS` (24),
-`SUMMARY_PROVIDER` (`gemini`, `anthropic` or `none`), `GEMINI_MODEL` (`gemini-2.5-flash-lite`),
+`SUMMARY_PROVIDER` (`gemini`, `anthropic` or `none`), `GEMINI_MODEL` (`gemini-3.5-flash-lite`),
 `SUMMARY_MODEL` (`claude-haiku-5-5`), `DIGEST_OUT` (`out/digest.json`).
 
 ### Summary providers

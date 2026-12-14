@@ -9,7 +9,7 @@ import { TOPICS, type Story } from './types.js';
  * Stories are sent in batches of 6 (about 4 requests per run) to stay well inside
  * the free per-minute and per-day request limits.
  */
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 const BATCH = 6;
 
