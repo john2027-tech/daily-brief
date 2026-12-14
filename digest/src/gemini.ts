@@ -22,6 +22,28 @@ const Item = z.object({
 });
 const Reply = z.object({ stories: z.array(Item) });
 
+// Gemini structured output: constrains the reply to this shape.
+const RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    stories: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          n: { type: 'INTEGER' },
+          headline: { type: 'STRING' },
+          summary: { type: 'STRING' },
+          whyItMatters: { type: 'STRING' },
+          topic: { type: 'STRING', enum: [...TOPICS] },
+        },
+        required: ['n', 'headline', 'summary', 'whyItMatters', 'topic'],
+      },
+    },
+  },
+  required: ['stories'],
+};
+
 const SYSTEM = `You write a daily news briefing for busy readers.
 For each numbered story you get headlines and snippets from different outlets.
 Write only what the sources support. Do not add facts, numbers or quotes that are not in them.
@@ -43,13 +65,20 @@ async function summarizeBatch(apiKey: string, batch: Cluster[]): Promise<Story[]
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: SYSTEM }] },
       contents: [{ role: 'user', parts: [{ text: batch.map((c, i) => material(c, i + 1)).join('\n\n') }] }],
-      generationConfig: { temperature: 0.2, maxOutputTokens: 3000, responseMimeType: 'application/json' },
+      generationConfig: {
+        temperature: 0.2,
+        maxOutputTokens: 8000,
+        responseMimeType: 'application/json',
+        responseSchema: RESPONSE_SCHEMA,
+      },
     }),
   });
   if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const body = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
   const text = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
-  const parsed = Reply.parse(JSON.parse(text));
+  const json: unknown = JSON.parse(text);
+  // some models return the bare array instead of {"stories": [...]}
+  const parsed = Reply.parse(Array.isArray(json) ? { stories: json } : json);
   const byN = new Map(parsed.stories.map((s) => [s.n, s]));
   return batch.map((c, i) => {
     const s = byN.get(i + 1);

@@ -22,3 +22,10 @@ test('extractive story uses the longest outlet description, trimmed to two sente
   assert.equal(s.sourceCount, 2);
   assert.equal(s.whyItMatters, '');
 });
+
+test('extractive summary does not split decimals', () => {
+  const [c] = clusterArticles([
+    { title: 'Quake hits region', outlet: 'BBC News', topic: 'world', url: 'https://b.example/3', publishedAt: new Date(), snippet: 'A 5.4-magnitude quake struck early on Monday in the north. Dozens were hurt. More later.' },
+  ]);
+  assert.equal(extractiveStory(c).summary, 'A 5.4-magnitude quake struck early on Monday in the north. Dozens were hurt.');
+});

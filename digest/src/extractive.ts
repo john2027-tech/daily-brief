@@ -28,7 +28,8 @@ export function baseStory(c: Cluster): Omit<Story, 'headline' | 'summary' | 'why
 }
 
 function firstSentences(text: string, max = 2): string {
-  const parts = text.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+/g) ?? [text];
+  // split at sentence ends followed by a capital letter, so "5.4-magnitude" stays whole
+  const parts = text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-Z"“‘'])/);
   return parts.slice(0, max).map((p) => p.trim()).join(' ');
 }
 
