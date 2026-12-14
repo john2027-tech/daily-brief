@@ -3,7 +3,7 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 
 import type { Cluster } from './cluster.js';
-import { baseStory } from './extractive.js';
+import { baseStory, extractiveStory } from './extractive.js';
 import { TOPICS, type Story } from './types.js';
 
 // Claude Haiku 5.5: the small, low-cost model chosen in the plan.
@@ -61,9 +61,10 @@ export async function summarizeAll(clusters: Cluster[], concurrency = 4): Promis
       try {
         results[i] = await summarizeCluster(clusters[i]);
       } catch (err) {
-        if (err instanceof Anthropic.AuthenticationError) throw err;
         if (err instanceof Anthropic.APIError) console.warn(`API error ${err.status} on story ${i}: ${err.message}`);
         else console.warn(`failed story ${i}:`, err);
+        // keep the digest going with the outlets' own description
+        results[i] = extractiveStory(clusters[i]);
       }
     }
   }
